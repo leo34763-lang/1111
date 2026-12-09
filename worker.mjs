@@ -1,3 +1,5 @@
+import {RestaurantRoom,restaurantFetch} from './restaurant/cloudflare.mjs';
+export {RestaurantRoom};
 import {HorizonRoom,horizonFetch} from './horizon/cloudflare.mjs';
 export {HorizonRoom};
 const roles=['Руководитель команды','Руководитель проекта'],levels=['Новый · 0–6 мес.','Есть опыт · 6–18 мес.','Опытный · 18 мес. – 10 лет','Мамонт · от 10 лет'],metrics=['Результат','Доверие','Ресурс'];
@@ -55,7 +57,7 @@ export class GameRoom extends DurableObject {
  async alarm(){const r=await this.ctx.storage.get('room');if(r&&Date.now()-r.updated<TTL)await this.ctx.storage.setAlarm(r.updated+TTL);else await this.ctx.storage.deleteAll()}
 }
 export default {async fetch(req,env){
- const u=new URL(req.url);if(u.pathname==='/horizon'||u.pathname.startsWith('/horizon/'))return horizonFetch(req,env);if(req.method==='GET'&&u.pathname==='/')return new Response(PAGE,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
+ const u=new URL(req.url);if(u.pathname==='/restaurant'||u.pathname.startsWith('/restaurant/'))return restaurantFetch(req,env);if(u.pathname==='/horizon'||u.pathname.startsWith('/horizon/'))return horizonFetch(req,env);if(req.method==='GET'&&u.pathname==='/')return new Response(PAGE,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
  if(u.pathname==='/health')return json({ok:true});if(!u.pathname.startsWith('/api/'))return fail('Не найдено',404);
  const action=u.pathname.slice(5);let code,raw;
  if(req.method==='POST'){raw=await req.text();if(raw.length>16384)return fail('Запрос слишком большой',413)}
