@@ -1,3 +1,5 @@
+import {HorizonRoom,horizonFetch} from './horizon/cloudflare.mjs';
+export {HorizonRoom};
 const roles=['Руководитель команды','Руководитель проекта'],levels=['Новый · 0–6 мес.','Есть опыт · 6–18 мес.','Опытный · 18 мес. – 10 лет','Мамонт · от 10 лет'],metrics=['Результат','Доверие','Ресурс'];
 const cases=[
 {title:'Дедлайн под угрозой',story:'До запуска продукта пять дней. Команда сообщает, что завершить весь объём в срок невозможно. Заказчик ждёт демонстрацию.',brief:['Два сильных сотрудника уже работали по вечерам. Один предупредил, что больше не готов к переработкам.','Заказчику принципиально важен срок, но он готов обсуждать сокращение объёма, если вы предупредите заранее.'],opts:[[['Попросить команду поработать сверхурочно',[12,-8,-17],'Срок становится достижимее, но команда платит за это ресурсом.'],['Перераспределить задачи и отказаться от части функций',[7,5,-3],'Фокус помогает снизить нагрузку, если приоритеты согласованы.'],['Защитить команду и перенести запуск',[-9,8,10],'Команда получает передышку, однако возникает риск для обязательств.']],[['Сохранить исходный срок и объём',[9,-7,-12],'Жёсткое обязательство повышает давление.'],['Обсудить с заказчиком минимальный объём запуска',[6,7,-2],'Раннее согласование даёт возможность сохранить ключевую ценность.'],['Запросить дополнительную неделю',[-7,4,8],'Снижается нагрузка, но результат откладывается.']]],match:[['Единое давление на команду ускоряет работу, но риск выгорания растёт.',[4,-4,-6]],['Вы согласовали компромисс: минимально жизнеспособный объём в срок.',[8,8,5]],['Вы совместно переносите срок и сохраняете ресурс, но теряете темп.',[-4,4,5]]]},
@@ -53,7 +55,7 @@ export class GameRoom extends DurableObject {
  async alarm(){const r=await this.ctx.storage.get('room');if(r&&Date.now()-r.updated<TTL)await this.ctx.storage.setAlarm(r.updated+TTL);else await this.ctx.storage.deleteAll()}
 }
 export default {async fetch(req,env){
- const u=new URL(req.url);if(req.method==='GET'&&u.pathname==='/')return new Response(PAGE,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
+ const u=new URL(req.url);if(u.pathname==='/horizon'||u.pathname.startsWith('/horizon/'))return horizonFetch(req,env);if(req.method==='GET'&&u.pathname==='/')return new Response(PAGE,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
  if(u.pathname==='/health')return json({ok:true});if(!u.pathname.startsWith('/api/'))return fail('Не найдено',404);
  const action=u.pathname.slice(5);let code,raw;
  if(req.method==='POST'){raw=await req.text();if(raw.length>16384)return fail('Запрос слишком большой',413)}
